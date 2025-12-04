@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Completo: Saúde da Criança e do Adolescente</title>
+    <style>
+        :root {
+            --primary: #00897b; /* Verde Teal (Saúde) */
+            --primary-dark: #005b4f;
+            --secondary: #e0f2f1;
+            --accent: #ff7043; /* Laranja suave */
+            --text: #37474f;
+            --white: #ffffff;
+            --success: #43a047;
+            --danger: #e53935;
+            --warning: #fb8c00;
+            --border-radius: 12px;
+            --shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        * { box-sizing: border-box; font-family: 'Segoe UI', 'Roboto', Helvetica, Arial, sans-serif; }
+        
+        body {
+            background-color: #eceff1;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            color: var(--text);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: var(--white);
+            margin: 20px;
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            min-height: 85vh;
+        }
+
+        /* Header */
+        header {
+            border-bottom: 2px solid var(--secondary);
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        h1 { 
+            margin: 0; 
+            font-size: 1.6rem; 
+            color: var(--primary); 
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+        }
+        h1 span { font-size: 2.2rem; }
+
+        .stats-bar {
+            display: flex;
+            gap: 15px;
+            font-size: 0.95rem;
+            color: var(--primary-dark);
+            font-weight: 600;
+            background: var(--secondary);
+            padding: 8px 16px;
+            border-radius: 20px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            height: 10px;
+            background-color: #cfd8dc;
+            border-radius: 5px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), #ffab91);
+            width: 0%;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Screens */
+        .screen { display: none; animation: fadeIn 0.5s ease; }
+        .screen.active { display: block; }
+
+        /* Start Screen Filters */
+        .intro-box {
+            background: #e0f2f1; 
+            padding: 25px; 
+            border-radius: var(--border-radius); 
+            margin-bottom: 25px; 
+            border-left: 6px solid var(--primary);
+        }
+
+        .filters {
+            background: #fafafa;
+            padding: 25px;
+            border-radius: var(--border-radius);
+            margin-bottom: 25px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            border: 1px solid #eee;
+        }
+
+        .form-group { display: flex; flex-direction: column; }
+        label { margin-bottom: 8px; font-weight: 600; color: var(--text); font-size: 0.9rem; }
+        select, input[type="text"] {
+            padding: 12px;
+            border: 1px solid #cfd8dc;
+            border-radius: 8px;
+            font-size: 1rem;
+            background: #fff;
+            transition: border 0.3s;
+        }
+        select:focus, input:focus { border-color: var(--primary); outline: none; }
+        
+        .checkbox-group { display: flex; align-items: center; gap: 10px; margin-top: 8px; cursor: pointer;}
+        input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer;}
+
+        /* Question Card */
+        .question-card {
+            background: #fff;
+            padding: 5px;
+        }
+
+        .question-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .badges { display: flex; gap: 8px; flex-wrap: wrap;}
+        .badge {
+            padding: 5px 12px;
+            border-radius: 15px;
+            color: white;
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .badge.fácil { background-color: var(--success); }
+        .badge.médio { background-color: var(--warning); }
+        .badge.difícil { background-color: var(--danger); }
+        .badge.id { background-color: #78909c; }
+        .badge.tema { background-color: var(--primary); font-weight: normal; text-transform: none; font-size: 0.8rem; }
+
+        .bookmark-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.8rem;
+            color: #bdbdbd;
+            transition: color 0.2s, transform 0.2s;
+            line-height: 1;
+        }
+        .bookmark-btn.active { color: #fbc02d; text-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .bookmark-btn:hover { transform: scale(1.1); }
+
+        .question-text {
+            font-size: 1.25rem;
+            font-weight: 500;
+            margin-bottom: 30px;
+            line-height: 1.6;
+            color: #263238;
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 15px;
+        }
+
+        .option-btn {
+            background: #fff;
+            border: 2px solid #eceff1;
+            padding: 16px 20px;
+            border-radius: 12px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 1rem;
+            position: relative;
+            color: var(--text);
+            line-height: 1.4;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background-color: #e0f2f1;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+
+        .option-btn.correct {
+            border-color: var(--success);
+            background-color: #e8f5e9;
+            color: #1b5e20;
+            font-weight: 600;
+        }
+        .option-btn.correct::after {
+            content: "✓";
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.4rem;
+        }
+
+        .option-btn.wrong {
+            border-color: var(--danger);
+            background-color: #ffebee;
+            color: #b71c1c;
+            opacity: 0.9;
+        }
+        .option-btn.wrong::after {
+            content: "✕";
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.4rem;
+        }
+
+        .option-btn:disabled { cursor: default; }
+
+        /* Feedback Section */
+        .feedback-box {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: var(--border-radius);
+            background-color: #f1f8e9; /* Fundo mais suave */
+            border-left: 6px solid var(--success);
+            display: none;
+            animation: slideDown 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .feedback-box.visible { display: block; }
+        
+        .feedback-header { 
+            font-weight: 700; 
+            font-size: 1.1rem; 
+            color: var(--success); 
+            margin-bottom: 10px; 
+            display: flex; 
+            align-items: center; 
+            gap: 10px;
+        }
+        .feedback-text { line-height: 1.6; color: #455a64; font-size: 1rem; }
+        .source-ref { 
+            margin-top: 15px; 
+            padding-top: 12px; 
+            border-top: 1px solid rgba(0,0,0,0.05); 
+            font-size: 0.85rem; 
+            color: #78909c; 
+            font-style: italic;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #eceff1;
+        }
+
+        .btn {
+            padding: 14px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .btn-primary { 
+            background-color: var(--primary); 
+            color: white; 
+            box-shadow: 0 4px 0 #00695c; 
+        }
+        .btn-primary:active { box-shadow: 0 2px 0 #00695c; transform: translateY(2px); }
+        .btn-primary:hover { background-color: #26a69a; }
+        
+        .btn-secondary { 
+            background-color: #90a4ae; 
+            color: white; 
+            box-shadow: 0 4px 0 #607d8b; 
+        }
+        .btn-secondary:active { box-shadow: 0 2px 0 #607d8b; transform: translateY(2px); }
+        .btn-secondary:hover { background-color: #b0bec5; }
+
+        .btn:disabled { 
+            background-color: #cfd8dc; 
+            color: #90a4ae; 
+            box-shadow: none; 
+            cursor: not-allowed; 
+            transform: none; 
+        }
+
+        /* Result Screen */
+        .result-screen { text-align: center; padding: 20px 0; }
+        .score-display {
+            font-size: 5rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 20px 0;
+            text-shadow: 2px 2px 0px #b2dfdb;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 20px;
+            margin: 40px 0;
+        }
+        .stat-card {
+            background: #fafafa;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #eee;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+        }
+        .stat-val { font-size: 1.8rem; font-weight: bold; color: var(--text); margin-bottom: 5px; }
+        .stat-label { font-size: 0.9rem; color: #78909c; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;}
+
+        /* Footer */
+        .app-footer {
+            margin-top: auto;
+            text-align: center;
+            padding-top: 25px;
+            border-top: 1px solid #eceff1;
+            color: #90a4ae;
+            font-size: 0.85rem;
+        }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .container { padding: 20px; margin: 10px; width: 95%; }
+            h1 { font-size: 1.3rem; }
+            h1 span { font-size: 1.8rem; }
+            .option-btn { padding: 14px; font-size: 0.95rem; }
+            .controls { flex-direction: column-reverse; gap: 15px; }
+            .btn { width: 100%; }
+            .badges { justify-content: center; }
+            .question-meta { flex-direction: column-reverse; gap: 15px; align-items: flex-end; }
+            .question-meta .badges { align-self: flex-start; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1><span>👶</span> Saúde da Criança <small style="font-size: 0.9rem; color: #78909c; font-weight: normal; margin-left: 10px; margin-top: 5px; display: block;">Propedêutica e Processos (50 Questões)</small></h1>
+        <div class="stats-bar" id="topStats" style="display:none;">
+            <span>Questão: <b id="qCount">1/50</b></span>
+            <span>Acertos: <b id="scoreDisplay">0</b></span>
+        </div>
+    </header>
+
+    <!-- TELA INICIAL -->
+    <div id="startScreen" class="screen active">
+        <div class="intro-box">
+            <h3 style="margin-top:0; color: var(--primary-dark);">Bem-vindo ao Quiz de Revisão Completo</h3>
+            <p>Este quiz expandido aborda os conteúdos fundamentais das <strong>Unidades I a IV</strong> do material de Enfermagem em Saúde da Criança e do Adolescente.</p>
+            <ul style="padding-left: 20px; color: #455a64; line-height: 1.6;">
+                <li><strong>Unidade I:</strong> Crescimento e Desenvolvimento (Marcos, Curvas, Fontanelas).</li>
+                <li><strong>Unidade II:</strong> Exame Físico, Sinais Vitais, Dor e Comunicação.</li>
+                <li><strong>Unidade III:</strong> Nutrição, Aleitamento, Introdução Alimentar e Desnutrição.</li>
+                <li><strong>Unidade IV:</strong> Doenças Prevalentes, Vacinação e Hospitalização.</li>
+            </ul>
+        </div>
+        
+        <div class="filters">
+            <div class="form-group">
+                <label for="filterDifficulty">Filtrar por Dificuldade</label>
+                <select id="filterDifficulty">
+                    <option value="all">Todas as dificuldades</option>
+                    <option value="fácil">Fácil</option>
+                    <option value="médio">Médio</option>
+                    <option value="difícil">Difícil</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="filterSearch">Filtrar por Tópico (Palavra-chave)</label>
+                <input type="text" id="filterSearch" placeholder="Ex: vacina, desenvolvimento, exame...">
+            </div>
+            <div class="form-group">
+                <label>Configurações</label>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="shuffleQuestions" checked> <label for="shuffleQuestions">Embaralhar Ordem das Questões</label>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="shuffleOptions" checked> <label for="shuffleOptions">Embaralhar Alternativas</label>
+                </div>
+            </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="startQuiz()" style="width: 100%; padding: 18px; font-size: 1.1rem;">INICIAR QUIZ</button>
+        <p style="text-align: center; margin-top: 15px; color: #90a4ae; font-size: 0.9rem;">Total disponível: <span id="totalQuestionsCount">0</span> questões</p>
+    </div>
+
+    <!-- TELA DO QUIZ -->
+    <div id="quizScreen" class="screen">
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div class="question-card">
+            <div class="question-meta">
+                <div class="badges">
+                    <span class="badge id" id="qId">Q01</span>
+                    <span class="badge" id="qDifficulty">Fácil</span>
+                    <span class="badge tema" id="qTheme">Tema</span>
+                </div>
+                <button class="bookmark-btn" id="bookmarkBtn" onclick="toggleBookmark()" title="Salvar para revisão">☆</button>
+            </div>
+            
+            <div class="question-text" id="qText">Carregando pergunta...</div>
+            
+            <div class="options-grid" id="optionsContainer">
+                <!-- Opções injetadas via JS -->
+            </div>
+        </div>
+
+        <div class="feedback-box" id="feedbackArea">
+            <div class="feedback-header"><span style="font-size: 1.5rem">💡</span> Explicação e Gabarito</div>
+            <p class="feedback-text" id="feedbackText">Texto da justificativa...</p>
+            <div class="source-ref">
+                <span>📖</span> <span id="feedbackSource">Fonte: Unidade X</span>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-secondary" onclick="quitQuiz()">Sair</button>
+            <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()" disabled>Próxima ➔</button>
+        </div>
+    </div>
+
+    <!-- TELA DE RESULTADOS -->
+    <div id="resultScreen" class="screen result-screen">
+        <h2 style="color: var(--primary-dark);">Quiz Finalizado!</h2>
+        <div class="score-display" id="finalScore">0%</div>
+        <p style="color: #546e7a;">Confira seu desempenho abaixo</p>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-val" id="resCorrect" style="color: var(--success);">0</div>
+                <div class="stat-label">Acertos</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-val" id="resWrong" style="color: var(--danger);">0</div>
+                <div class="stat-label">Erros</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-val" id="resBookmarked" style="color: var(--warning);">0</div>
+                <div class="stat-label">Para Revisão</div>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+            <button class="btn btn-secondary" style="background-color: #546e7a;" onclick="generatePerformanceReport()">📊 Relatório Detalhado</button>
+            <button class="btn btn-primary" onclick="location.reload()">🔄 Reiniciar Quiz</button>
+        </div>
+        
+        <div style="margin-top: 30px; text-align: left; font-size: 0.85rem; color: #90a4ae; border-top: 1px solid #eee; padding-top: 15px;">
+            <p><strong>Nota:</strong> Este quiz é uma ferramenta de apoio educacional baseada nos PDFs fornecidos. Consulte sempre o material original para aprofundamento.</p>
+        </div>
+    </div>
+
+    <!-- RODAPÉ -->
+    <div class="app-footer">
+        © 2025 Enfermagem Pediátrica - Estudo Dirigido
+    </div>
+</div>
+
+<script>
+/**
+ * BANCO DE QUESTÕES - SAÚDE DA CRIANÇA E DO ADOLESCENTE
+ * Baseado nas Unidades I, II, III e IV.
+ * Total: 50 questões.
+ */
+const QUESTIONS_DB = [
+    // --- QUESTÕES ORIGINAIS (1-20) ---
+    {
+        id: "Q001",
+        tema: "Crescimento e Desenvolvimento",
+        enunciado: "O crescimento e o desenvolvimento da criança seguem padrões definidos. As tendências direcionais do desenvolvimento motor normal são:",
+        alternativas: [
+            "A) Céfalo-caudal e próximo-distal.",
+            "B) Caudal-céfalo e distal-próximo.",
+            "C) Unilateral e assimétrico.",
+            "D) Aleatório e imprevisível."
+        ],
+        correta: 0,
+        dificuldade: "fácil",
+        justificativa: "O desenvolvimento ocorre no sentido da cabeça para os pés (céfalo-caudal) e do centro do corpo para as extremidades (próximo-distal). Ex: A criança sustenta a cabeça antes de sentar.",
+        sourcePages: ["Unidade I"],
+        sourceExcerpt: "Tendências direcionais... padrão céfalo-caudal e próximo-distal."
+    },
+    {
+        id: "Q002",
+        tema: "Crescimento e Desenvolvimento",
+        enunciado: "Considerando os reflexos primitivos do recém-nascido, qual reflexo é caracterizado pela extensão e abdução dos braços seguida de flexão (abraço) e choro, geralmente em resposta a um movimento brusco?",
+        alternativas: [
+            "A) Reflexo de Babinski.",
+            "B) Reflexo de Busca.",
+            "C) Reflexo de Moro.",
+            "D) Reflexo de Preensão Palmar."
+        ],
+        correta: 2,
+        dificuldade: "fácil",
+        justificativa: "O Reflexo de Moro é uma resposta a uma sensação de queda ou barulho, onde o bebê estende os braços e depois os flexiona como num abraço. Desaparece por volta dos 4-6 meses.",
+        sourcePages: ["Unidade I", "Unidade II"],
+        sourceExcerpt: "Reflexo de Moro... desaparece em torno de 4-6 meses."
+    },
+    {
+        id: "Q003",
+        tema: "Crescimento e Desenvolvimento",
+        enunciado: "Um lactente de 6 meses de idade, com desenvolvimento típico, já deve ser capaz de:",
+        alternativas: [
+            "A) Andar sem apoio.",
+            "B) Rolar sobre o próprio eixo e sentar-se com apoio/iniciar sem apoio.",
+            "C) Formar frases de três palavras.",
+            "D) Subir escadas alternando os pés."
+        ],
+        correta: 1,
+        dificuldade: "médio",
+        justificativa: "Aos 6 meses, espera-se que o lactente role (decúbito dorsal para ventral e vice-versa) e inicie a habilidade de sentar-se, muitas vezes usando as mãos como apoio (trípode).",
+        sourcePages: ["Unidade I"],
+        sourceExcerpt: "6º mês... Consegue rolar sobre o próprio eixo... tenta sentar-se."
+    },
+    {
+        id: "Q004",
+        tema: "Crescimento e Desenvolvimento",
+        enunciado: "A avaliação do perímetro cefálico (PC) é crucial nos primeiros dois anos de vida. Qual é a relação esperada entre o PC e o perímetro torácico (PT) ao nascer?",
+        alternativas: [
+            "A) O PT é cerca de 5cm maior que o PC.",
+            "B) O PC é geralmente 2 a 3 cm maior que o PT.",
+            "C) O PC e o PT são exatamente iguais.",
+            "D) O PC é muito menor que o PT devido à compressão no parto."
+        ],
+        correta: 1,
+        dificuldade: "médio",
+        justificativa: "Ao nascer, a cabeça é proporcionalmente maior. O PC é maior que o PT. Eles se igualam entre 6 meses e 1 ano, e depois o tórax se torna maior.",
+        sourcePages: ["Unidade I", "Unidade II"],
+        sourceExcerpt: "Geralmente, os recém-nascidos possuem o PT aproximadamente 2 cm menor que o PC."
+    },
+    {
+        id: "Q005",
+        tema: "Crescimento e Desenvolvimento",
+        enunciado: "Na avaliação do crescimento, qual indicador é mais sensível para detectar desnutrição aguda ou perda de peso recente?",
+        alternativas: [
+            "A) Estatura para a idade.",
+            "B) Perímetro cefálico para a idade.",
+            "C) Peso para a idade/estatura.",
+            "D) Comprimento do pé."
+        ],
+        correta: 2,
+        dificuldade: "médio",
+        justificativa: "O peso é a variável que sofre alterações mais rápidas diante de agravos agudos (como diarreia ou infecções), sendo o indicador mais sensível para o estado nutricional atual.",
+        sourcePages: ["Unidade I"],
+        sourceExcerpt: "O peso é um importante indicador... reflete, quase que imediatamente, o estado de saúde."
+    },
+    {
+        id: "Q006",
+        tema: "Exame Físico e Sinais Vitais",
+        enunciado: "Durante a verificação da frequência cardíaca (FC) em lactentes e crianças pequenas, qual é o local mais indicado para ausculta e por quanto tempo deve ser contada?",
+        alternativas: [
+            "A) Pulso radial, por 15 segundos.",
+            "B) Foco apical, por 1 minuto completo.",
+            "C) Pulso carotídeo, por 30 segundos.",
+            "D) Pulso femoral, por 10 segundos."
+        ],
+        correta: 1,
+        dificuldade: "médio",
+        justificativa: "Em crianças menores de 2 anos, a FC deve ser verificada através da ausculta apical (com estetoscópio) durante 1 minuto cheio, devido à possibilidade de arritmias sinusais comuns.",
+        sourcePages: ["Unidade II"],
+        sourceExcerpt: "Menores de 2 anos: deve ser realizada por meio da ausculta apical... contar a FC por 1 minuto."
+    },
+    {
+        id: "Q007",
+        tema: "Exame Físico e Sinais Vitais",
+        enunciado: "A escala de dor utilizada para recém-nascidos e lactentes pré-verbais, que avalia expressão facial, choro, respiração, braços, pernas e estado de consciência, é a:",
+        alternativas: [
+            "A) Escala Visual Analógica (EVA).",
+            "B) Escala NIPS (Neonatal Infant Pain Score).",
+            "C) Escala de Glasgow.",
+            "D) Escala de Apgar."
+        ],
+        correta: 1,
+        dificuldade: "difícil",
+        justificativa: "A NIPS é específica para neonatos e avalia 6 parâmetros comportamentais e fisiológicos para determinar a dor.",
+        sourcePages: ["Unidade II"],
+        sourceExcerpt: "Escala de dor NIPPS... recém-nascidos a termo e prematuros."
+    },
+    {
+        id: "Q008",
+        tema: "Exame Físico e Sinais Vitais",
+        enunciado: "Ao examinar o ouvido de um lactente (criança pequena), como deve ser tracionado o pavilhão auricular para retificar o canal auditivo?",
+        alternativas: [
+            "A) Para cima e para trás.",
+            "B) Para baixo e para trás.",
+            "C) Para frente e para cima.",
+            "D) Não se deve tracionar a orelha de lactentes."
+        ],
+        correta: 1,
+        dificuldade: "médio",
+        justificativa: "Em crianças pequenas (lactentes), o canal auditivo é mais horizontal e curto. A tração deve ser para baixo e para trás. Em crianças maiores e adultos, é para cima e para trás.",
+        sourcePages: ["Unidade II"],
+        sourceExcerpt: "(Conhecimento prático implícito na técnica de otoscopia pediátrica)."
+    },
+    {
+        id: "Q009",
+        tema: "Exame Físico e Sinais Vitais",
+        enunciado: "Qual é a sequência correta recomendada para o exame físico abdominal em crianças para não alterar os ruídos hidroaéreos?",
+        alternativas: [
+            "A) Palpação, Percussão, Inspeção, Ausculta.",
+            "B) Inspeção, Palpação, Percussão, Ausculta.",
+            "C) Inspeção, Ausculta, Percussão, Palpação.",
+            "D) Ausculta, Inspeção, Palpação, Percussão."
+        ],
+        correta: 2,
+        dificuldade: "difícil",
+        justificativa: "No exame abdominal, a ausculta deve preceder a palpação e a percussão, pois estas manobras podem alterar a peristalse e os ruídos intestinais.",
+        sourcePages: ["Unidade II"],
+        sourceExcerpt: "O exame físico do abdome envolve a inspeção e a ausculta e então a palpação..."
+    },
+    {
+        id: "Q010",
+        tema: "Exame Físico e Sinais Vitais",
+        enunciado: "Sobre a aferição da pressão arterial (PA) em crianças, é correto afirmar:",
+        alternativas: [
+            "A) Não é necessário verificar PA em crianças assintomáticas.",
+            "B) O manguito deve cobrir 100% do braço, do ombro ao cotovelo.",
+            "C) O tamanho do manguito deve ser adequado à circunferência do braço (largura aprox. 40% da circunferência).",
+            "D) A PA deve ser sempre verificada no membro inferior."
+        ],
+        correta: 2,
+        dificuldade: "médio",
+        justificativa: "A escolha do manguito correto é essencial. A bolsa inflável deve ter uma largura correspondente a 40% da circunferência do braço no ponto médio.",
+        sourcePages: ["Unidade II"],
+        sourceExcerpt: "Ter largura correspondente a 40% da circunferência do braço... manguito de tamanho apropriado é essencial."
+    },
+    {
+        id: "Q011",
+        tema: "Nutrição e Amamentação",
+        enunciado: "O Ministério da Saúde e a OMS recomendam o aleitamento materno exclusivo até que idade?",
+        alternativas: [
+            "A) 4 meses.",
+            "B) 6 meses.",
+            "C) 1 ano.",
+            "D) 2 anos."
+        ],
+        correta: 1,
+        dificuldade: "fácil",
+        justificativa: "A recomendação é: Aleitamento Materno Exclusivo (AME) até os 6 meses. A partir daí, introdução alimentar com manutenção do leite materno até 2 anos ou mais.",
+        sourcePages: ["Unidade III"],
+        sourceExcerpt: "Aleitamento materno exclusivo... até os 6 meses."
+    },
+    {
+        id: "Q012",
+        tema: "Nutrição e Amamentação",
+        enunciado: "O leite produzido nos primeiros dias pós-parto, rico em proteínas e imunoglobulinas (anticorpos), é chamado de:",
+        alternativas: [
+            "A) Leite de transição.",
+            "B) Leite maduro.",
+            "C) Colostro.",
+            "D) Leite anterior."
+        ],
+        correta: 2,
+        dificuldade: "fácil",
+        justificativa: "O colostro é o primeiro leite, secretado nos primeiros dias (3-5 dias), amarelado e espesso, altamente rico em fatores de proteção (IgA) e proteínas.",
+        sourcePages: ["Unidade III"],
+        sourceExcerpt: "Nos primeiros dias, o leite materno é chamado colostro, que contém mais proteínas..."
+    },
+    {
+        id: "Q013",
+        tema: "Nutrição e Amamentação",
+        enunciado: "Sobre a desnutrição infantil, diferencie Marasmo de Kwashiorkor. O Kwashiorkor é caracterizado principalmente por:",
+        alternativas: [
+            "A) Magreza extrema, fácies senil e ausência de edema.",
+            "B) Edema generalizado, hepatomegalia, alterações na cor do cabelo e lesões de pele.",
+            "C) Excesso de peso e estatura elevada.",
+            "D) Deficiência exclusiva de Vitamina A."
+        ],
+        correta: 1,
+        dificuldade: "difícil",
+        justificativa: "Kwashiorkor é a desnutrição proteica (com ingestão calórica razoável), levando a hipoalbuminemia, edema, esteatose hepática (fígado grande) e alterações de pele/cabelo. Marasmo é a desnutrição calórico-proteica global (magreza extrema).",
+        sourcePages: ["Unidade III"],
+        sourceExcerpt: "Kwashiorkor... Edema geralmente generalizado... Hepatomegalia."
+    },
+    {
+        id: "Q014",
+        tema: "Nutrição e Amamentação",
+        enunciado: "Para prevenir a anemia ferropriva, a Sociedade Brasileira de Pediatria recomenda a suplementação profilática de ferro. Qual o período indicado para iniciar em lactentes a termo, AIG, em aleitamento materno exclusivo?",
+        alternativas: [
+            "A) Desde o nascimento.",
+            "B) A partir do 3º mês.",
+            "C) A partir do 6º mês (na introdução alimentar).",
+            "D) Apenas se houver sintomas."
+        ],
+        correta: 2,
+        dificuldade: "médio",
+        justificativa: "Para RN a termo com peso adequado em AME, a reserva de ferro dura até os 6 meses. A suplementação profilática (1mg/kg/dia) inicia-se aos 6 meses (ou conforme novos protocolos, aos 3 meses se houver fatores de risco, mas a regra geral do MS citada é 6 a 24 meses).",
+        sourcePages: ["Unidade III"],
+        sourceExcerpt: "A partir dos seis meses de idade... prevenção da anemia ferropriva... 1 mg de ferro elementar/kg."
+    },
+    {
+        id: "Q015",
+        tema: "Nutrição e Amamentação",
+        enunciado: "Qual vitamina é suplementada rotineiramente em áreas de risco no Brasil (megadoses) para prevenir cegueira noturna e reduzir a mortalidade infantil?",
+        alternativas: [
+            "A) Vitamina C.",
+            "B) Vitamina D.",
+            "C) Vitamina A.",
+            "D) Complexo B."
+        ],
+        correta: 2,
+        dificuldade: "fácil",
+        justificativa: "O Programa Nacional de Suplementação de Vitamina A visa prevenir a hipovitaminose A, que causa xerolftalmia (cegueira) e reduz a imunidade.",
+        sourcePages: ["Unidade III"],
+        sourceExcerpt: "Deficiência de vitamina A... cegueira noturna... Oferecer vitamina A."
+    },
+    {
+        id: "Q016",
+        tema: "Doenças Prevalentes",
+        enunciado: "Na avaliação de uma criança com diarreia aguda, o principal objetivo inicial é avaliar e tratar:",
+        alternativas: [
+            "A) A infecção bacteriana com antibióticos.",
+            "B) O estado de hidratação e prevenir a desidratação.",
+            "C) A febre com banhos frios.",
+            "D) A desnutrição crônica."
+        ],
+        correta: 1,
+        dificuldade: "fácil",
+        justificativa: "A principal complicação fatal da diarreia é a desidratação. O foco é a Terapia de Reidratação Oral (TRO).",
+        sourcePages: ["Unidade IV"],
+        sourceExcerpt: "A desidratação pode ocorrer... complicação da diarreia... Terapia de Reidratação Oral (TRO)."
+    },
+    {
+        id: "Q017",
+        tema: "Doenças Prevalentes",
+        enunciado: "Segundo os planos de reidratação do Ministério da Saúde, o PLANO A (para criança com diarreia mas SEM desidratação) consiste em:",
+        alternativas: [
+            "A) Internação imediata e soro venoso.",
+            "B) Terapia de Reidratação Oral na unidade de saúde por 4 horas.",
+            "C) Tratamento domiciliar: aumentar líquidos, manter alimentação e observar sinais de perigo.",
+            "D) Jejum absoluto por 24 horas."
+        ],
+        correta: 2,
+        dificuldade: "médio",
+        justificativa: "O Plano A é preventivo e domiciliar: dar mais líquidos (incluindo SRO após evacuações), manter dieta e orientar sinais de alerta.",
+        sourcePages: ["Unidade IV"],
+        sourceExcerpt: "Plano A: tratamento da criança com diarreia sem desidratação... Administrar liquidos adicionais... Continuar a alimentar."
+    },
+    {
+        id: "Q018",
+        tema: "Doenças Prevalentes",
+        enunciado: "Qual é o local de eleição para administração de vacinas ou injeções intramusculares em lactentes menores de 2 anos (que ainda não deambulam)?",
+        alternativas: [
+            "A) Região Deltoide (braço).",
+            "B) Região Glútea (nádegas).",
+            "C) Músculo Vasto Lateral da Coxa.",
+            "D) Região Ventro-glútea."
+        ],
+        correta: 2,
+        dificuldade: "médio",
+        justificativa: "O Vasto Lateral da Coxa é o músculo mais desenvolvido e seguro nessa faixa etária, longe de grandes nervos e vasos.",
+        sourcePages: ["Unidade IV"],
+        sourceExcerpt: "Vasto lateral: Indicada para crianças menores de 1 ano... lactentes."
+    },
+    {
+        id: "Q019",
+        tema: "Doenças Prevalentes",
+        enunciado: "Sobre a hospitalização infantil, é fundamental considerar:",
+        alternativas: [
+            "A) A separação dos pais para evitar manha.",
+            "B) A proibição do brincar para garantir o repouso.",
+            "C) A presença do acompanhante e o brinquedo terapêutico como formas de minimizar o trauma.",
+            "D) Que a criança não sente dor como o adulto."
+        ],
+        correta: 2,
+        dificuldade: "fácil",
+        justificativa: "A hospitalização gera estresse. A Lei do Acompanhante e o uso do Brinquedo Terapêutico são estratégias essenciais para humanização e redução do trauma.",
+        sourcePages: ["Unidade II", "Unidade IV"],
+        sourceExcerpt: "O brinquedo é considerado um instrumento de intervenção... minimiza os efeitos estressantes... presença do familiar."
+    },
+    {
+        id: "Q020",
+        tema: "Doenças Prevalentes",
+        enunciado: "Quais são os sinais clássicos de esforço respiratório em uma criança com pneumonia ou bronquiolite?",
+        alternativas: [
+            "A) Eupneia e corada.",
+            "B) Tiragem intercostal, batimento de asa de nariz e gemência.",
+            "C) Bradipneia e hipertensão.",
+            "D) Tosse seca isolada."
+        ],
+        correta: 1,
+        dificuldade: "médio",
+        justificativa: "Tiragem (afundamento das costelas), Batimento de Asa de Nariz (BAN) e Gemência expiratória indicam dificuldade respiratória importante e necessidade de oxigenação.",
+        sourcePages: ["Unidade IV"],
+        sourceExcerpt: "sinais de esforço respiratório como: a tiragem intercostal, batimentos de aletas nasais, gemência..."
+    },
+
+    // --- QUESTÕES NOVAS (21-50) ---
+    {
+        id: "Q021",
+        tema: "Crescimento e Desenvolvimento",
+        enunciado: "Em relação às fontanelas do recém-nascido, a fontanela anterior (bregmática) geralmente fecha-se em qual período?",
+        alternativas: [
+            "A) Até os 2 meses.",
+            "B) Entre 4 e 6 meses.",
+            "C) Entre 12 e 18 meses.",
+            "D) Após os 3 anos."
+        ],
+        correta: 2,
+        dificuldade: "médio",
+        justificativa: "A fontanela bregmática (anterior) fecha-se gradativamente entre 12 e 18 meses. Já a posterior (lambdoide) fecha-se mais cedo, por volta dos 2 meses (algumas fontes citam 6 meses como limite máximo, mas geralmente é mais precoce que a anterior).",
+        sourcePages: ["Unidade II"],
+        sourceExcerpt: "A fontanela bregmática ou anterior... Ela se fecha gradativamente em torno de 12 a 18 meses de idade."
+    },
+    {
+        id: "Q022",
+        tema: "Crescimento e Desenvolvimento",
+        enunciado: "Qual é o marco de desenvolvimento motor fino esperado para um bebê de 9 meses?",
+        alternativas: [
+            "A) Reflexo de preensão palmar forte.",
+            "B) Segurar objetos com a mão toda (preensão palmar voluntária).",
+            "C) Fazer a pinça digital (pegar objetos pequenos com polegar e indicador).",
+            "D) Desenhar um círculo."
+        ],
+        correta: 2,
+        dificuldade: "difícil",
+        justificativa: "Aos 9 meses, o bebê aprimora a coordenação e consegue realizar a pinça digital (polegar e indicador), um marco importante da motricidade fina.",
+        sourcePages: ["Unidade I"],
+        sourceExcerpt: "9 meses: Pega objetos usando o polegar e o indicador (Pinça digital)."
+    },
+    {
+        id: "Q023",
+        tema: "Crescimento e Desenvolvimento",
+        enunciado: "Durante a avaliação do desenvolvimento da linguagem, com quantos meses espera-se que a criança comece a emitir sons consonantais repetitivos como 'ma-ma-ma' ou 'da-da-da' (balbucio polissílabo)?",
+        alternativas: [
+            "A) 1 mês.",
+            "B) 3 meses.",
+            "C) 6 a 7 meses.",
+            "D) 12 meses."
+        ],
+        correta: 2,
+        dificuldade: "médio",
+        justificativa: "Por volta dos 6-7 meses, o balbucio se torna mais rico e a criança emite sons polissílabos como 'dadada', 'mamama'.",
+        sourcePages: ["Unidade I"],
+        sourceExcerpt: "6º mês... A criança apresenta o balbucio cada vez mais rico... (dada, gugu, agu, mãmãmã etc.)."
+    },
+    {
+        id: "Q024",
+        tema: "Crescimento e Desenvolvimento",
+        enunciado: "Para avaliar a maturação sexual de adolescentes, utiliza-se o estadiamento de Tanner. No sexo feminino, o estágio M2 (Telarca) corresponde a:",
+        alternativas: [
+            "A) Mama infantil, sem desenvolvimento.",
+            "B) Fase de broto mamário (elevação da mama e aréola).",
+            "C) Maior aumento da mama sem separação de contornos.",
+            "D) Mama adulta."
+        ],
+        correta: 1,
+        dificuldade: "difícil",
+        justificativa: "Tanner M2 é o marco inicial da puberdade feminina (telarca), caracterizado pelo aparecimento do broto mamário.",
+        sourcePages: ["Unidade II"],
+        sourceExcerpt: "M2 (8-13 anos) - fase de broto mamário, com elevação da mama e aréola como pequeno montículo."
+    },
+    {
+        id: "Q025",
+        tema: "Crescimento e Desenvolvimento",
+        enunciado: "A avaliação da idade óssea é o método mais preciso para determinar a maturidade biológica. Qual exame é geralmente utilizado para essa avaliação?",
+        alternativas: [
+            "A) Raio-X de tórax.",
+            "B) Raio-X de crânio.",
+            "C) Raio-X de mãos e punhos.",
+            "D) Ultrassom abdominal."
+        ],
+        correta: 2,
+        dificuldade: "médio",
+        justificativa: "A idade óssea é determinada através de exames radiológicos, geralmente da mão e punho, comparando os núcleos de ossificação com padrões de idade.",
+        sourcePages: ["Unidade I"],
+        sourceExcerpt: "Geralmente é realizada a análise do raio-X da mão da criança, avaliando-se o aparecimento de núcleos de ossificação."
+    },
+    {
+        id: "Q026",
+        tema: "Exame Físico e Sinais Vitais",
+        enunciado: "No exame físico do recém-nascido, a presença de pequenos pontos brancos na base do nariz, queixo e fronte, decorrentes da obstrução de glândulas sebáceas, é chamada de:",
+        alternativas: [
+            "A) Lanugo.",
+            "B) Milium sebáceo.",
+            "C) Mancha mongólica.",
+            "D) Eritema tóxico."
+        ],
+        correta: 1,
+        dificuldade: "fácil",
+        justificativa: "Milium sebáceo são pequenos pontos brancos comuns em RNs, que desaparecem espontaneamente.",
+        sourcePages: ["Unidade II"],
+        sourceExcerpt: "Milium sebáceo... pequenos pontos brancos... localizados na base do nariz, queixo e fronte."
+    },
+    {
+        id: "Q027",
+        tema: "Exame Físico e Sinais Vitais",
+        enunciado: "O Teste do Reflexo Vermelho (Teste do Olhinho) deve ser realizado na maternidade. A ausência desse reflexo (leucocoria) pode indicar patologias graves como:",
+        alternativas: [
+            "A) Conjuntivite neonatal.",
+            "B) Catarata congênita ou retinoblastoma.",
+            "C) Estrabismo fisiológico.",
+            "D) Glaucoma de ângulo aberto."
+        ],
+        correta: 1,
+        dificuldade: "médio",
+        justificativa: "O reflexo vermelho deve ser homogêneo e simétrico. Sua ausência ou manchas brancas podem indicar obstrução no eixo visual, como catarata congênita ou tumores (retinoblastoma).",
+        sourcePages: ["Unidade II"],
+        sourceExcerpt: "Teste do olhinho... a fim de detectar qualquer alteração que possa causar obstrução no eixo visual."
+    },
+    {
+        id: "Q028",
+        tema: "Exame Físico e Sinais Vitais",
+        enunciado: "A taquipneia é um sinal importante de desconforto respiratório. Segundo a OMS e o Ministério da Saúde, qual a frequência respiratória (FR) considerada taquipneia para uma criança entre 2 e 11 meses?",
+        alternativas: [
+            "A) FR > 30 mrm.",
+            "B) FR > 40 mrm.",
+            "C) FR ≥ 50 mrm.",
+            "D) FR ≥ 60 mrm."
+        ],
+        correta: 2,
+        dificuldade: "difícil",
+        justificativa: "Para crianças de 2 a 11 meses, a FR normal é até 50. Valores de 50 ou mais indicam taquipneia. (0-2 meses: >=60; 12m-5anos: >=40).",
+        sourcePages: ["Unidade II"],
+        sourceExcerpt: "De 2 a 11 meses... Até 50 mrm."
+    },
+    {
+        id: "Q029",
+        tema: "Exame Físico e Sinais Vitais",
+        enunciado: "Na avaliação antropométrica, como deve ser medida a criança menor de 2 anos?",
+        alternativas: [
+            "A) Em pé, utilizando estadiômetro vertical (Altura).",
+            "B) Deitada, utilizando régua antropométrica (Comprimento).",
+            "C) Sentada, medindo do topo da cabeça ao cóccix.",
+            "D) A forma de medição é indiferente nessa idade."
+        ],
+        correta: 1,
+        dificuldade: "fácil",
+        justificativa: "Crianças menores de 2 anos devem ser medidas deitadas (decúbito dorsal) para aferir o comprimento. A altura (em pé) é para maiores de 2 anos.",
+        sourcePages: ["Unidade I"],
+        sourceExcerpt: "medição da estatura da criança até os dois anos... seja feita com a criança em decúbito dorsal... verificação do comprimento."
+    },
+    {
+        id: "Q030",
+        tema: "Exame Físico e Sinais Vitais",
+        enunciado: "O que caracteriza a icterícia fisiológica no recém-nascido?",
+        alternativas: [
+            "A) Inicia-se nas primeiras 24 horas de vida e é grave.",
+            "B) Inicia-se após 24h (entre 48h-120h), tem evolução benigna e regride espontaneamente.",
+            "C) É causada sempre por incompatibilidade sanguínea (Rh ou ABO).",
+            "D) Deixa a pele da criança cianótica (azulada)."
+        ],
+        correta: 1,
+        dificuldade: "médio",
+        justificativa: "A icterícia fisiológica aparece após as primeiras 24h, tem pico entre o 3º e 5º dia e não atinge níveis tóxicos, sendo comum devido à imaturidade hepática.",
+        sourcePages: ["Unidade II"],
+        sourceExcerpt: "Icterícia fisiológica... achada comumente, especialmente nas crianças com idades entre 48 e 120 horas de vida."
+    },
+    {
+        id: "Q031",
+        tema: "Nutrição e Amamentação",
+        enunciado: "Qual é a recomendação para o armazenamento de leite materno ordenhado na geladeira (refrigeração) para consumo posterior?",
+        alternativas: [
+            "A) Pode ser armazenado por até 24 horas.",
+            "B) Pode ser armazenado por até 12 horas.",
+            "C) Deve ser consumido imediatamente, não pode ser guardado.",
+            "D) Pode ser armazenado por até 7 dias."
+        ],
+        correta: 1,
+        dificuldade: "médio",
+        justificativa: "O leite materno ordenhado pode ser conservado em geladeira por até 12 horas. No freezer/congelador, por até 15 dias. (Nota: protocolos podem variar levemente, mas 12h é o padrão MS para geladeira).",
+        sourcePages: ["Conhecimento Geral de Enfermagem Pediátrica/Protocolos MS"],
+        sourceExcerpt: "O leite materno ordenhado... conservação... geladeira 12 horas."
+    },
+    {
+        id: "Q032",
+        tema: "Nutrição e Amamentação",
+        enunciado: "O uso de mel não é recomendado para crianças menores de 1 ano devido ao risco de:",
+        alternativas: [
+            "A) Obesidade precoce.",
+            "B) Botulismo infantil.",
+            "C) Alergia ao pólen.",
+            "D) Cárie dentária severa."
+        ],
+        correta: 1,
+        dificuldade: "médio",
+        justificativa: "O mel pode conter esporos de *Clostridium botulinum*, que o intestino imaturo do bebê (<1 ano) não consegue combater, causando botulismo.",
+        sourcePages: ["Unidade III / Protocolos de Nutrição"],
+        sourceExcerpt: "(Conceito implícito nas restrições alimentares do primeiro ano de vida)."
+    },
+    {
+        id: "Q033",
+        tema: "Nutrição e Amamentação",
+        enunciado: "Na introdução alimentar (a partir dos 6 meses), qual deve ser a consistência ideal das papas oferecidas?",
+        alternativas: [
+            "A) Líquida e coada na mamadeira.",
+            "B) Processada no liquidificador (bem lisa).",
+            "C) Pastosa (amassada com o garfo), oferecida na colher.",
+            "D) Pedaços grandes e duros."
+        ],
+        correta: 2,
+        dificuldade: "fácil",
+        justificativa: "A comida deve ser amassada com o garfo para estimular a mastigação e aceitação de texturas. Liquidificar não é recomendado pois não estimula o desenvolvimento oral.",
+        sourcePages: ["Unidade III"],
+        sourceExcerpt: "Aos seis meses... a fruta deve ser raspada ou amassada... Refeição almoço (amassada)."
+    },
+    {
+        id: "Q034",
+        tema: "Nutrição e Amamentação",
+        enunciado: "Qual destas condições maternas contraindica permanentemente a amamentação no Brasil?",
+        alternativas: [
+            "A) Hepatite B.",
+            "B) Tuberculose (se tratada).",
+            "C) Infecção pelo HIV.",
+            "D) Dengue."
+        ],
+        correta: 2,
+        dificuldade: "fácil",
+        justificativa: "No Brasil, a infecção materna pelo HIV e HTLV são contraindicações absolutas para a amamentação devido ao risco de transmissão vertical pelo leite.",
+        sourcePages: ["Unidade III"],
+        sourceExcerpt: "Nas seguintes situações, o aleitamento materno não deve ser recomendado: Mães infectadas pelo HIV."
+    },
+    {
+        id: "Q035",
+        tema: "Nutrição e Amamentação",
+        enunciado: "Para aumentar a absorção do ferro não-heme (presente em vegetais como feijão), deve-se oferecer junto na refeição alimentos ricos em:",
+        alternativas: [
+            "A) Cálcio (ex: leite).",
+            "B) Vitamina C (ex: laranja, limão).",
+            "C) Gorduras.",
+            "D) Fibras."
+        ],
+        correta: 1,
+        dificuldade: "médio",
+        justificativa: "A Vitamina C potencializa a absorção do ferro vegetal. O cálcio, por outro lado, pode atrapalhar a absorção se consumido junto.",
+        sourcePages: ["Unidade III"],
+        sourceExcerpt: "orientar... que a criança faça a ingestão, na mesma refeição, de alimentos que melhoram a absorção desse tipo de ferro, por exemplo, os ricos em vitamina C."
+    },
+    {
+        id: "Q036",
+        tema: "Nutrição e Amamentação",
+        enunciado: "O leite de vaca integral (in natura ou em pó) é contraindicado antes dos 12 meses porque:",
+        alternativas: [
+            "A) É muito fraco em calorias.",
+            "B) Tem excesso de proteínas e sódio (sobrecarga renal) e baixo teor de ferro biodisponível.",
+            "C) Causa dependência.",
+            "D) Não contém lactose."
+        ],
+        correta: 1,
+        dificuldade: "difícil",
+        justificativa: "O leite de vaca tem excesso de proteínas e eletrólitos que sobrecarregam os rins do bebê e pode causar micro-hemorragias intestinais, levando à anemia.",
+        sourcePages: ["Unidade III"],
+        sourceExcerpt: "A grande maioria das fórmulas... é elaborada à base de leite de vaca... fatores anti-infecciosos e bioativos... não são encontrados."
+    },
+    {
+        id: "Q037",
+        tema: "Doenças Prevalentes",
+        enunciado: "Quais são sinais de gravidade (desidratação grave) em uma criança com diarreia, que indicam a necessidade de hidratação venosa (Plano C)?",
+        alternativas: [
+            "A) Criança alerta, bebendo água avidamente.",
+            "B) Olhos fundos, letargia/inconsciência, incapacidade de beber líquidos.",
+            "C) Diarreia há 2 dias sem vômitos.",
+            "D) Febre baixa e irritabilidade."
+        ],
+        correta: 1,
+        dificuldade: "médio",
+        justificativa: "Letargia, inconsciência e incapacidade de beber são sinais de choque ou desidratação grave, exigindo intervenção venosa imediata (Plano C).",
+        sourcePages: ["Unidade IV"],
+        sourceExcerpt: "Deve-se iniciar o Plano C quando o paciente apresentar dificuldade de ingestão de líquidos... quadro de desidratação grave ou colapso."
+    },
+    {
+        id: "Q038",
+        tema: "Doenças Prevalentes",
+        enunciado: "No tratamento da diarreia sem desidratação (Plano A), a suplementação de Zinco é recomendada por quanto tempo?",
+        alternativas: [
+            "A) Apenas nos dias de diarreia.",
+            "B) Dose única.",
+            "C) Uma vez ao dia por 10 a 14 dias.",
+            "D) Não se recomenda Zinco."
+        ],
+        correta: 2,
+        dificuldade: "difícil",
+        justificativa: "A suplementação de Zinco por 10 a 14 dias reduz a duração e a gravidade do episódio atual de diarreia e previne novos episódios nos meses seguintes.",
+        sourcePages: ["Unidade IV"],
+        sourceExcerpt: "Suplementação de zinco... Dose única/dia por 14 dias."
+    },
+    {
+        id: "Q039",
+        tema: "Doenças Prevalentes",
+        enunciado: "A Otite Média Aguda (OMA) é comum em crianças. Por que lactentes têm maior predisposição a essa infecção?",
+        alternativas: [
+            "A) Devido à maior produção de cerume.",
+            "B) Devido à tuba auditiva ser mais curta, larga e horizontalizada.",
+            "C) Porque eles ficam muito tempo deitados.",
+            "D) Devido ao uso de gorros."
+        ],
+        correta: 1,
+        dificuldade: "médio",
+        justificativa: "A anatomia da tuba auditiva no lactente (mais horizontal) facilita a migração de patógenos da nasofaringe para o ouvido médio.",
+        sourcePages: ["Unidade IV"],
+        sourceExcerpt: "Consideram-se a imaturidade do sistema imunológico, a posição da tuba auditiva (mais horizontalizada)... como os fatores associados."
+    },
+    {
+        id: "Q040",
+        tema: "Doenças Prevalentes",
+        enunciado: "Qual é o principal agente etiológico da Rinofaringite Aguda (resfriado comum)?",
+        alternativas: [
+            "A) Streptococcus pyogenes.",
+            "B) Vírus (Rinovírus, Adenovírus, etc).",
+            "C) Staphylococcus aureus.",
+            "D) Fungos."
+        ],
+        correta: 1,
+        dificuldade: "fácil",
+        justificativa: "A rinofaringite é predominantemente viral (Rinovírus, VSR, Influenza, etc). Bactérias são causas secundárias ou de complicações.",
+        sourcePages: ["Unidade IV"],
+        sourceExcerpt: "Essa situação é causada quase que exclusivamente por vírus... rinovírus, coronavírus..."
+    },
+    {
+        id: "Q041",
+        tema: "Doenças Prevalentes",
+        enunciado: "A faringotonsilite estreptocócica (bacteriana) requer tratamento com antibiótico para prevenir complicações tardias graves, como:",
+        alternativas: [
+            "A) Diabetes tipo 1.",
+            "B) Febre Reumática e Glomerulonefrite.",
+            "C) Asma.",
+            "D) Otite externa."
+        ],
+        correta: 1,
+        dificuldade: "difícil",
+        justificativa: "O tratamento da faringite por Streptococcus pyogenes visa principalmente prevenir a Febre Reumática (lesão cardíaca) e complicações renais.",
+        sourcePages: ["Unidade IV"],
+        sourceExcerpt: "As possíveis complicações da amigdalite estreptocócica são: febre reumática, glomerulonefrite difusa aguda..."
+    },
+    {
+        id: "Q042",
+        tema: "Hospitalização e Cuidados",
+        enunciado: "Qual é a função do Brinquedo Terapêutico no contexto da hospitalização infantil?",
+        alternativas: [
+            "A) Apenas passar o tempo.",
+            "B) Servir como recompensa por bom comportamento.",
+            "C) Permitir que a criança expresse medos, entenda procedimentos e alivie a tensão.",
+            "D) Substituir a presença dos pais."
+        ],
+        correta: 2,
+        dificuldade: "fácil",
+        justificativa: "O brinquedo terapêutico é uma intervenção estruturada para ajudar a criança a lidar com o estresse da hospitalização, expressar sentimentos e compreender o que está acontecendo.",
+        sourcePages: ["Unidade II", "Unidade IV"],
+        sourceExcerpt: "O brinquedo é considerado um instrumento de intervenção... minimiza os efeitos estressantes... permite-lhe testar sua realidade, lidar com seus medos."
+    },
+    {
+        id: "Q043",
+        tema: "Hospitalização e Cuidados",
+        enunciado: "Durante a administração de medicamentos por via intramuscular na região ventro-glútea (Hochstetter), qual estrutura anatômica é usada como referência para posicionar a palma da mão?",
+        alternativas: [
+            "A) A patela.",
+            "B) O grande trocanter do fêmur.",
+            "C) A crista ilíaca póstero-superior.",
+            "D) O umbigo."
+        ],
+        correta: 1,
+        dificuldade: "difícil",
+        justificativa: "Para a injeção ventro-glútea, a palma da mão é apoiada sobre o grande trocanter, com o dedo indicador apontando para a espinha ilíaca ântero-superior.",
+        sourcePages: ["Unidade IV"],
+        sourceExcerpt: "Região Ventroglútea... Palma sobre o trocânter maior... Local da injeção (glúteo médio)."
+    },
+    {
+        id: "Q044",
+        tema: "Crescimento e Desenvolvimento",
+        enunciado: "A adolescência é marcada por um fenômeno de aceleração rápida do crescimento físico. Qual o nome dado a esse evento?",
+        alternativas: [
+            "A) Pubarca.",
+            "B) Estirão puberal.",
+            "C) Menarca.",
+            "D) Adrenarca."
+        ],
+        correta: 1,
+        dificuldade: "fácil",
+        justificativa: "O estirão puberal é o período de crescimento somático acelerado (altura e peso) que ocorre na puberdade.",
+        sourcePages: ["Unidade I"],
+        sourceExcerpt: "As principais características da puberdade são o estirão de crescimento..."
+    },
+    {
+        id: "Q045",
+        tema: "Exame Físico e Sinais Vitais",
+        enunciado: "Em recém-nascidos, a frequência respiratória normal é mais elevada que em adultos. Qual a faixa de normalidade esperada para um RN?",
+        alternativas: [
+            "A) 12 a 20 mrm.",
+            "B) 20 a 30 mrm.",
+            "C) 30 a 60 mrm.",
+            "D) 80 a 100 mrm."
+        ],
+        correta: 2,
+        dificuldade: "médio",
+        justificativa: "A FR normal do RN varia de 30/40 a 60 movimentos respiratórios por minuto.",
+        sourcePages: ["Unidade II"],
+        sourceExcerpt: "De 0 a 2 meses: Até 60 mrm."
+    },
+    {
+        id: "Q046",
+        tema: "Doenças Prevalentes",
+        enunciado: "O que é o 'Soro Caseiro' e para que serve?",
+        alternativas: [
+            "A) Uma mistura de água, sal e açúcar usada para prevenir desidratação em casos de diarreia.",
+            "B) Um chá de ervas para cólica.",
+            "C) Uma solução para limpeza de feridas.",
+            "D) Um suplemento vitamínico."
+        ],
+        correta: 0,
+        dificuldade: "fácil",
+        justificativa: "O soro caseiro (1 pitada de sal + 1 punhado de açúcar em 1 copo d'água, ou medidas padrão) é a alternativa caseira para a Terapia de Reidratação Oral.",
+        sourcePages: ["Unidade IV"],
+        sourceExcerpt: "Na falta do SRO, pode-se utilizar o soro caseiro ou solução sal açúcar (SSA)... 1 colher de chá rasa... 2 colheres de sopa cheias de açúcar."
+    },
+    {
+        id: "Q047",
+        tema: "Exame Físico e Sinais Vitais",
+        enunciado: "Na palpação dos gânglios linfáticos (linfonodos) em crianças, qual característica sugere um processo infeccioso agudo?",
+        alternativas: [
+            "A) Gânglios duros, fixos e indolores.",
+            "B) Gânglios aumentados, móveis, dolorosos e quentes.",
+            "C) Ausência de gânglios palpáveis.",
+            "D) Gânglios aderidos a planos profundos."
+        ],
+        correta: 1,
+        dificuldade: "médio",
+        justificativa: "Linfonodos infecciosos tendem a ser dolorosos, móveis, de consistência fibroelástica e podem ter sinais inflamatórios na pele.",
+        sourcePages: ["Unidade II"],
+        sourceExcerpt: "Os gânglios das infecções bacterianas... São dolorosos e a área ao redor fica quente e avermelhada."
+    },
+    {
+        id: "Q048",
+        tema: "Nutrição e Amamentação",
+        enunciado: "Qual é a conduta correta para uma mãe que apresenta ingurgitamento mamário ('leite empedrado')?",
+        alternativas: [
+            "A) Parar de amamentar imediatamente.",
+            "B) Fazer massagem e ordenha para retirar o excesso de leite (esvaziar a aréola) antes da mamada.",
+            "C) Aplicar compressas quentes por longo tempo.",
+            "D) Restringir a ingestão de líquidos da mãe."
+        ],
+        correta: 1,
+        dificuldade: "médio",
+        justificativa: "A ordenha de alívio da aréola facilita a pega do bebê. O esvaziamento da mama é o principal tratamento.",
+        sourcePages: ["Unidade III"],
+        sourceExcerpt: "recomenda-se, antes da mamada, retirar manualmente um pouco de leite da aréola ingurgitada."
+    },
+    {
+        id: "Q049",
+        tema: "Crescimento e Desenvolvimento",
+        enunciado: "A Síndrome de Down é um fator de risco genético para o desenvolvimento. Qual característica física pode ser observada no exame físico dessa criança?",
+        alternativas: [
+            "A) Microcefalia severa.",
+            "B) Hipertonia muscular.",
+            "C) Prega palmar única, hipotonia e fenda palpebral oblíqua.",
+            "D) Gigantismo."
+        ],
+        correta: 2,
+        dificuldade: "médio",
+        justificativa: "Hipotonia, prega simiesca (palmar única) e olhos com fenda oblíqua são sinais clássicos da Trissomia do 21.",
+        sourcePages: ["Unidade I", "Unidade II"],
+        sourceExcerpt: "Prega palmar única... observada em situações de hipotonia fetal, como na síndrome de Down."
+    },
+    {
+        id: "Q050",
+        tema: "Doenças Prevalentes",
+        enunciado: "Para a prevenção de acidentes e segurança no ambiente hospitalar, a identificação do paciente pediátrico deve ser feita:",
+        alternativas: [
+            "A) Apenas perguntando à criança.",
+            "B) Pelo número do quarto.",
+            "C) Através da pulseira de identificação conferida com o prontuário/responsável.",
+            "D) Não é necessária identificação em pediatria."
+        ],
+        correta: 2,
+        dificuldade: "fácil",
+        justificativa: "A verificação da pulseira de identificação é meta internacional de segurança para evitar erros de medicação e procedimentos.",
+        sourcePages: ["Unidade IV"],
+        sourceExcerpt: "Verifique se a criança está com a pulseira de identificação e se o nome e a unidade de internação estão corretos."
+    }
+];
+
+// --- LÓGICA DO QUIZ (Mantida idêntica ao modelo original) ---
+
+let currentQuestionIndex = 0;
+let userAnswers = {}; 
+let bookmarks = new Set();
+let shuffledQuestions = [];
+
+const screenStart = document.getElementById('startScreen');
+const screenQuiz = document.getElementById('quizScreen');
+const screenResult = document.getElementById('resultScreen');
+const progressBar = document.getElementById('progressBar');
+const topStats = document.getElementById('topStats');
+
+// INSERT THIS LINE:
+const QUESTIONS = QUESTIONS_DB;
+
+function startQuiz() {
+    const diffFilter = document.getElementById('filterDifficulty').value;
+    const searchFilter = document.getElementById('filterSearch').value.toLowerCase();
+    
+    let filtered = QUESTIONS.filter(q => {
+        const matchDiff = diffFilter === 'all' || q.dificuldade === diffFilter;
+        const matchSearch = !searchFilter || 
+                            q.enunciado.toLowerCase().includes(searchFilter) || 
+                            q.tema.toLowerCase().includes(searchFilter);
+        return matchDiff && matchSearch;
+    });
+
+    if (filtered.length === 0) {
+        alert("Nenhuma questão encontrada com esses filtros.");
+        return;
+    }
+
+    const shuffleQ = document.getElementById('shuffleQuestions').checked;
+    if (shuffleQ) {
+        shuffledQuestions = filtered.sort(() => Math.random() - 0.5);
+    } else {
+        shuffledQuestions = filtered;
+    }
+
+    currentQuestionIndex = 0;
+    userAnswers = {};
+    document.getElementById('totalQuestionsCount').innerText = filtered.length;
+    
+    screenStart.classList.remove('active');
+    screenQuiz.classList.add('active');
+    topStats.style.display = 'flex';
+    
+    loadQuestion();
+}
+
+function loadQuestion() {
+    const q = shuffledQuestions[currentQuestionIndex];
+    const total = shuffledQuestions.length;
+
+    document.getElementById('qCount').innerText = `${currentQuestionIndex + 1}/${total}`;
+    updateProgress();
+    
+    document.getElementById('qId').innerText = q.id;
+    const badgeDiff = document.getElementById('qDifficulty');
+    badgeDiff.innerText = q.dificuldade;
+    badgeDiff.className = `badge ${q.dificuldade}`; 
+    
+    document.getElementById('qTheme').innerText = q.tema;
+    document.getElementById('qText').innerText = q.enunciado;
+    
+    const btnBook = document.getElementById('bookmarkBtn');
+    btnBook.className = bookmarks.has(q.id) ? 'bookmark-btn active' : 'bookmark-btn';
+    btnBook.innerText = bookmarks.has(q.id) ? '★' : '☆';
+
+    const container = document.getElementById('optionsContainer');
+    container.innerHTML = '';
+
+    const shuffleOpt = document.getElementById('shuffleOptions').checked;
+    let optionsMap = q.alternativas.map((text, index) => ({ text, originalIndex: index }));
+    
+    if (shuffleOpt) {
+        optionsMap.sort(() => Math.random() - 0.5);
+    }
+
+    const prefixes = ["A) ", "B) ", "C) ", "D) ", "E) "];
+
+    optionsMap.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        const cleanText = opt.text.replace(/^[A-Z]\)\s*/, '');
+        btn.innerText = prefixes[idx] + cleanText;
+        btn.dataset.originalIndex = opt.originalIndex;
+        btn.onclick = () => selectAnswer(opt.originalIndex, btn, q);
+        container.appendChild(btn);
+    });
+
+    document.getElementById('feedbackArea').classList.remove('visible');
+    document.getElementById('nextBtn').disabled = true;
+}
+
+function selectAnswer(selectedIndex, btnElement, questionObj) {
+    const container = document.getElementById('optionsContainer');
+    const buttons = container.getElementsByClassName('option-btn');
+    for (let btn of buttons) { btn.disabled = true; }
+
+    const isCorrect = selectedIndex === questionObj.correta;
+    
+    if (isCorrect) {
+        btnElement.classList.add('correct');
+    } else {
+        btnElement.classList.add('wrong');
+        for (let btn of buttons) {
+            if (parseInt(btn.dataset.originalIndex) === questionObj.correta) {
+                btn.classList.add('correct');
+            }
+        }
+    }
+
+    userAnswers[questionObj.id] = isCorrect;
+    updateScoreDisplay();
+
+    const fbArea = document.getElementById('feedbackArea');
+    document.getElementById('feedbackText').innerText = questionObj.justificativa;
+    document.getElementById('feedbackSource').innerText = `Fonte: ${Array.isArray(questionObj.sourcePages) ? questionObj.sourcePages.join(', ') : questionObj.sourcePages} - "${questionObj.sourceExcerpt}"`;
+    fbArea.classList.add('visible');
+
+    document.getElementById('nextBtn').disabled = false;
+}
+
+function nextQuestion() {
+    if (currentQuestionIndex < shuffledQuestions.length - 1) {
+        currentQuestionIndex++;
+        loadQuestion();
+    } else {
+        finishQuiz();
+    }
+}
+
+function updateProgress() {
+    const pct = ((currentQuestionIndex) / shuffledQuestions.length) * 100;
+    progressBar.style.width = `${pct}%`;
+}
+
+function updateScoreDisplay() {
+    const corrects = Object.values(userAnswers).filter(v => v).length;
+    document.getElementById('scoreDisplay').innerText = corrects;
+}
+
+function toggleBookmark() {
+    const q = shuffledQuestions[currentQuestionIndex];
+    if (bookmarks.has(q.id)) {
+        bookmarks.delete(q.id);
+    } else {
+        bookmarks.add(q.id);
+    }
+    const btn = document.getElementById('bookmarkBtn');
+    btn.innerText = bookmarks.has(q.id) ? '★' : '☆';
+    btn.classList.toggle('active');
+}
+
+function quitQuiz() {
+    if (confirm("Deseja encerrar o quiz agora?")) {
+        finishQuiz();
+    }
+}
+
+function finishQuiz() {
+    screenQuiz.classList.remove('active');
+    screenResult.classList.add('active');
+    topStats.style.display = 'none';
+
+    const total = shuffledQuestions.length;
+    const correct = Object.values(userAnswers).filter(v => v).length;
+    const percentage = total === 0 ? 0 : Math.round((correct / total) * 100);
+
+    document.getElementById('finalScore').innerText = `${percentage}%`;
+    document.getElementById('resCorrect').innerText = correct;
+    document.getElementById('resWrong').innerText = total - correct; 
+    document.getElementById('resBookmarked').innerText = bookmarks.size;
+}
+
+function generatePerformanceReport() {
+    const themeStats = {};
+    
+    shuffledQuestions.forEach(q => {
+        if (!themeStats[q.tema]) {
+            themeStats[q.tema] = { total: 0, correct: 0 };
+        }
+        themeStats[q.tema].total++;
+        if (userAnswers[q.id] === true) {
+            themeStats[q.tema].correct++;
+        }
+    });
+
+    const now = new Date().toLocaleDateString('pt-BR') + ' às ' + new Date().toLocaleTimeString('pt-BR');
+    
+    let htmlContent = `
+    <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+    <head>
+        <meta charset="utf-8">
+        <title>Relatório - Saúde da Criança</title>
+        <style>
+            body { font-family: 'Segoe UI', Arial, sans-serif; padding: 40px; color: #333; }
+            h1 { color: #00897b; border-bottom: 2px solid #00897b; padding-bottom: 10px; }
+            h2 { color: #004d40; margin-top: 30px; }
+            table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+            th { background-color: #f5f5f5; text-align: left; padding: 12px; border-bottom: 2px solid #ddd; }
+            td { padding: 12px; border-bottom: 1px solid #eee; }
+            .bar-container { width: 100%; background-color: #e0e0e0; height: 20px; border-radius: 4px; overflow: hidden; }
+            .bar-fill { height: 100%; background-color: #43a047; text-align: center; color: white; font-size: 10px; line-height: 20px; }
+            .bar-low { background-color: #e53935; }
+            .bar-med { background-color: #fb8c00; }
+            .summary-box { background: #e0f2f1; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #b2dfdb; }
+        </style>
+    </head>
+    <body>
+        <h1>Relatório: Saúde da Criança e do Adolescente</h1>
+        <p><strong>Data:</strong> ${now}</p>
+        
+        <div class="summary-box">
+            <h3>Resumo Geral</h3>
+            <p><strong>Total de Questões:</strong> ${shuffledQuestions.length}</p>
+            <p><strong>Acertos:</strong> ${document.getElementById('resCorrect').innerText}</p>
+            <p><strong>Aproveitamento:</strong> ${document.getElementById('finalScore').innerText}</p>
+        </div>
+
+        <h2>Desempenho por Tema</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th width="30%">Tópico</th>
+                    <th width="50%">Gráfico</th>
+                    <th width="20%">Acertos</th>
+                </tr>
+            </thead>
+            <tbody>
+    `;
+
+    for (const [theme, data] of Object.entries(themeStats)) {
+        const pct = Math.round((data.correct / data.total) * 100);
+        let colorClass = 'bar-fill';
+        if (pct < 50) colorClass += ' bar-low';
+        else if (pct < 70) colorClass += ' bar-med';
+
+        htmlContent += `
+            <tr>
+                <td><strong>${theme}</strong></td>
+                <td>
+                    <div class="bar-container">
+                        <div class="${colorClass}" style="width: ${pct}%">${pct}%</div>
+                    </div>
+                </td>
+                <td>${data.correct} / ${data.total}</td>
+            </tr>
+        `;
+    }
+
+    htmlContent += `</tbody></table>
+    <div style="margin-top: 50px; color: #888; font-size: 12px; text-align: center;">Gerado pelo Sistema de Quiz de Enfermagem</div>
+    </body></html>`;
+
+    const reportWindow = window.open('', '_blank');
+    reportWindow.document.write(htmlContent);
+    reportWindow.document.close();
+}
+
+window.onload = () => {
+    document.getElementById('totalQuestionsCount').innerText = QUESTIONS.length;
+};
+</script>
+</body>
+</html>
